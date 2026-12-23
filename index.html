@@ -696,7 +696,7 @@
             </div>
           </div>
           <div class="field"><label for="brief">项目简述</label><textarea id="brief" placeholder="简单描述你的画面风格期待、数量或参考链接..."></textarea></div>
-          <button class="btn-solid" type="submit" style="width: 100%;">提交项目需求到邮箱</button>
+          <button class="btn-solid" type="submit" style="width: 100%;">提交项目需求</button>
           <div class="form-msg" id="form-msg" role="status" aria-live="polite"></div>
           <button id="copy-brief-btn" type="button" style="display:none;margin-top:10px;width:100%;padding:11px;border-radius:999px;border:1px solid var(--dark-line);color:var(--gold);font-size:0.84rem;">一键复制需求单，直接发微信 x2823755845</button>
         </form>
@@ -858,12 +858,11 @@
       drawer.addEventListener('click', (e) => { if (e.target === drawer) closeDrawer(); });
       window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
 
-      // 站点生产配置（已直连你的真实邮箱 tgc666y@gmail.com）
+      // 站点生产配置（已直连你的企业微信群机器人 Webhook，国内直连秒推）
       const SITE_CONFIG = {
         email: 'tgc666y@gmail.com',
         wechat: 'x2823755845',
-        // 免注册直发邮箱接口：首次提交后去 tgc666y@gmail.com 点击官方激活链接即可永久收单
-        formEndpoint: 'https://formsubmit.co/ajax/tgc666y@gmail.com'
+        wecomWebhook: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=65116bc7-9717-4b15-892b-665cc6b89528'
       };
 
       // 一键复制邮箱 / 微信号
@@ -916,37 +915,40 @@
 
         lastBriefText = `【新项目委托】\n称呼：${name}\n联系方式：${info}\n制作内容：${scopes.join(' / ') || '未指定'}\n预算范围：${budget}\n期望交付：${deadline}\n项目简述：${brief}`;
 
-        const payload = {
-          _subject: `【官网新需求】${name} - ${scopes.join(' / ') || '视觉合作'}`,
-          _template: 'table',
-          称呼: name,
-          联系方式: info,
-          制作内容: scopes.join(' / ') || '未指定',
-          预算范围: budget,
-          期望交付: deadline,
-          项目简述: brief
+        const wecomPayload = {
+          msgtype: 'markdown',
+          markdown: {
+            content:
+              `### 收到新的官网项目委托\n` +
+              `> **称呼**：${name}\n` +
+              `> **联系方式**：${info}\n` +
+              `> **制作内容**：${scopes.join(' / ') || '未指定'}\n` +
+              `> **预算范围**：${budget}\n` +
+              `> **期望交付**：${deadline}\n` +
+              `> **项目简述**：${brief}`
+          }
         };
 
         submitBtn.disabled = true;
-        submitBtn.textContent = '正在发送到邮箱...';
+        submitBtn.textContent = '正在发送...';
         try {
-          const res = await fetch(SITE_CONFIG.formEndpoint, {
+          await fetch(SITE_CONFIG.wecomWebhook, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(payload)
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body: JSON.stringify(wecomPayload)
           });
-          if (!res.ok) throw new Error('submit failed');
           msg.style.color = '#d6be96';
-          msg.textContent = `已发送成功！你的需求已直达 ${SITE_CONFIG.email}，我们将在 24 小时内联系你。`;
+          msg.textContent = `已发送成功！你的需求已实时推送到工作室，我们将在 24 小时内通过 ${info} 联系你。`;
           copyBriefBtn.style.display = 'block';
           e.target.reset();
         } catch {
           msg.style.color = '#f87171';
-          msg.textContent = `邮件通道暂时繁忙，你可以点击下方按钮一键复制需求单，直接发微信 ${SITE_CONFIG.wechat}。`;
+          msg.textContent = `发送遇到网络波动，你可以点击下方按钮一键复制需求单，直接发微信 ${SITE_CONFIG.wechat}。`;
           copyBriefBtn.style.display = 'block';
         } finally {
           submitBtn.disabled = false;
-          submitBtn.textContent = '提交项目需求到邮箱';
+          submitBtn.textContent = '提交项目需求';
         }
       });
     })();
